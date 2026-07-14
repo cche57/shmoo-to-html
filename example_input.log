@@ -1,0 +1,53 @@
+﻿DevicePlan c_vnnaon_prog, sweep -dp c_vnnaon_prog -v 0.42:0.83:0.01
+(0.42 to 0.83, increment 0.01)
+0.83 DDDDD
+0.82 DDDDD
+0.81 DDDDD
+0.80 DDDDD
+0.79 DDDDD
+0.78 DDDDD
+0.77 DDDDD
+0.76 DDDDD
+0.75 DDDDD
+0.74 DDDDD
+0.73 DDDDD
+0.72 DDDDD
+0.71 DDDDD
+0.70 DDDDD
+0.69 DDDDD
+0.68 DDDDD
+0.67 DDDDD
+0.66 DDDDD
+0.65 DDDDD
+0.64 DDDDD
+0.63 CCCCC
+0.62 CCCCC
+0.61 CCCCC
+0.60 CCCCC
+0.59 CCCCC
+0.58 BBBBB
+0.57 AAAAA
+0.56 AAAAA
+0.55 AAAAA
+0.54 AAAAA
+0.53 AAAAA
+0.52 AAAAA
+0.51 AAAAA
+0.50 AAAAA
+0.49 AAAAA
+0.48 AAAAA
+0.47 AAAAA
+0.46 AAAAA
+0.45 AAAAA
+0.44 AAAAA
+0.43 AAAAA
+0.42 AAAAA
+     |
+     8E-9  (8E-9 to 12E-9, increment 1E-9)
+     DevicePlan tRef, sweep -dp tRef -v 8.0e-9:12.0e-9:1e-9
+
+Result Legend:
+A failed | "90039", eid: 0, cat: pre, elt: g0091781P0149992B_00_A0D0bab_PA2PR0BBS250M_U1PxSVA00I1cr020000bxxx_xxxxx_xxxxx_longreset_pcd_tapunlock_PCD_ALL, lbl: IDCODE__CLTAP__IDCODE__32@0_I, sig: PCD/JTAG/TDO
+B failed | "90037", eid: 0, cat: pre, elt: g0091781P0149992B_00_A0D0bab_PA2PR0BBS250M_U1PxSVA00I1cr020000bxxx_xxxxx_xxxxx_longreset_pcd_tapunlock_PCD_ALL, lbl: IDCODE__CLTAP__IDCODE__32@0_I, sig: PCD/JTAG/TDO
+C failed | "590215", eid: 0, cat: pre, elt: g0091781P0149992B_00_A0D0bab_PA2PR0BBS250M_U1PxSVA00I1cr020000bxxx_xxxxx_xxxxx_longreset_pcd_tapunlock_PCD_ALL, lbl: EARLY_BOOT_SIDE_RESET@0_I, sig: PCD/JTAG/TDO
+D failed | "1586538 15/16", eid: 13, cat: main, elt: g0118147P0442060B_00_A0S0l00_PA2PR0BBS250M_XxPxSxA00000m020000b8xx_xxxxx_xxxxx_PCDS_parfuse_edt_stuckat_ssnh800c_ph1nohipoh_PCD_ALL, lbl: pattern_300, sig: PCD/HPTP/OUT/OUT[0]
