@@ -214,7 +214,7 @@ table.legend tbody tr:nth-child(even) td { background: #111c2a; }
 table.legend tbody tr:hover td { background: #162840; }
 .badge    { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 5px; font-weight: 700; font-size: .88rem; font-family: monospace; }
 .fail-code { font-family: monospace; font-size: .82rem; color: #f0a060; font-weight: 600; }
-.mono-sm  { font-family: monospace; font-size: .74rem; color: #8aaabb; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.mono-sm  { font-family: monospace; font-size: .74rem; color: #8aaabb; word-break: break-all; }
 .lbl-val  { font-family: monospace; font-size: .76rem; color: #b8d4e8; }
 .sig-val  { font-family: monospace; font-size: .76rem; color: #80c8a8; }
 .tag      { display: inline-block; font-size: .68rem; font-weight: 700; padding: 1px 6px; border-radius: 3px; text-transform: uppercase; letter-spacing: .06em; }
