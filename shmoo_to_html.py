@@ -392,14 +392,13 @@ def render_html(data: dict, source_name: str = '') -> str:
         bg, fg = COLOURS.get(ch, _DEFAULT_COLOUR)
         badge    = f'<span class="badge" style="background:{bg};color:{fg}">{ch}</span>'
         elt_full = entry['elt']
-        elt_disp = (elt_full[:45] + '…') if len(elt_full) > 45 else elt_full
         legend_rows.append(
             f'<tr>'
             f'<td>{badge}</td>'
             f'<td><span class="fail-code">"{entry["code"]}"</span></td>'
             f'<td><span class="eid-val">{entry["eid"]}</span></td>'
             f'<td>{legend_tag(entry["cat"])}</td>'
-            f'<td><span class="mono-sm" title="{elt_full}">{elt_disp}</span></td>'
+            f'<td><span class="mono-sm">{elt_full}</span></td>'
             f'<td><span class="lbl-val">{entry["lbl"]}</span></td>'
             f'<td><span class="sig-val">{entry["sig"]}</span></td>'
             f'</tr>'
