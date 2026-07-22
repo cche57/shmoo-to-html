@@ -19,6 +19,7 @@ import re
 import math
 import os
 import sys
+import string
 import argparse
 from datetime import date as _date
 
@@ -32,7 +33,7 @@ _DEFAULT_COLOUR = ('#2a2a3a', '#a0a0c0')
 # Keep COLOURS dict so the rest of the code (key, legend badges, JS map) works
 # unchanged – all failure symbols map to the same red.
 COLOURS = {'.': _PASS_COLOUR}
-for _ch in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789':
+for _ch in string.ascii_letters + string.digits:
     COLOURS[_ch] = _FAIL_COLOUR
 
 
@@ -191,7 +192,7 @@ h1   { font-size: 1.4rem; font-weight: 600; color: #e8f0f8; margin-bottom: 4px; 
 .shmoo-and-xaxis { display: flex; flex-direction: column; align-items: flex-start; }
 table.shmoo { --cell-w: 52px; --cell-h: 30px; border-collapse: collapse; font-family: monospace; }
 table.shmoo th.corner  { background: #0d1b2a; border: 1px solid #1a2d40; color: #4a7a9b; font-size: .72rem; padding: 5px 10px; text-align: center; }
-table.shmoo th.col-hdr { background: #132030; border: 1px solid #1a2d40; color: #7090aa; font-size: .75rem; padding: 2px 4px; text-align: center; font-weight: 500; width: var(--cell-w); min-width: 0; overflow: hidden; }
+table.shmoo th.col-hdr { background: #132030; border: 1px solid #1a2d40; color: #7090aa; font-size: .75rem; padding: 2px 4px; text-align: center; font-weight: 500; width: var(--cell-w); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 table.shmoo td.row-hdr { background: #132030; border: 1px solid #1a2d40; color: #7090aa; font-size: .74rem; padding: 4px 10px; text-align: right; white-space: nowrap; font-weight: 500; }
 table.shmoo td.cell    { width: var(--cell-w); height: var(--cell-h); text-align: center; font-size: calc(var(--cell-w) * 0.27); font-weight: 700; border: 1px solid #0a151f; cursor: default; transition: filter .12s; overflow: hidden; }
 table.shmoo td.cell:hover { filter: brightness(1.3); }
@@ -237,6 +238,8 @@ _JS_TEMPLATE = """\
   var table   = document.querySelector('table.shmoo');
 
   // ── Zoom / fit ─────────────────────────────────────────────────────────────
+  // MIN_W: 8px keeps at least 1 cell pixel visible; MAX_W: 120px before layout breaks;
+  // DEFAULT_W: 52px matches the original fixed design size.
   var MIN_W = 8, MAX_W = 120, DEFAULT_W = 52;
 
   function getCellW() {
@@ -245,6 +248,7 @@ _JS_TEMPLATE = """\
   }
   function setCellW(w) {
     w = Math.max(MIN_W, Math.min(MAX_W, Math.round(w)));
+    // Maintain original 30:52 height-to-width aspect ratio from the design.
     var h = Math.max(6, Math.round(w * 30 / 52));
     table.style.setProperty('--cell-w', w + 'px');
     table.style.setProperty('--cell-h', h + 'px');
@@ -258,6 +262,7 @@ _JS_TEMPLATE = """\
     var yLblW    = yLbl ? yLbl.offsetWidth + 8 : 24;
     var colorKey = document.querySelector('.color-key');
     var keyW     = colorKey ? colorKey.offsetWidth + 24 : 80;
+    // 64px accounts for the body's 32px left+right padding defined in CSS.
     var bodyPad  = parseInt(getComputedStyle(document.body).paddingLeft) * 2 || 64;
     var available = window.innerWidth - bodyPad - rowHdrW - yLblW - keyW - 20;
     setCellW(Math.floor(available / numCols));
@@ -272,7 +277,7 @@ _JS_TEMPLATE = """\
   if (btnFit)   btnFit.addEventListener('click',   fitGrid);
   if (btnReset) btnReset.addEventListener('click', function() { setCellW(DEFAULT_W); });
 
-  // Auto-fit on load if grid wider than viewport
+  // Auto-fit on load if grid wider than viewport (32px = single side body padding buffer).
   window.addEventListener('load', function () {
     var layout = document.querySelector('.shmoo-layout');
     if (layout && layout.scrollWidth > document.documentElement.clientWidth - 32) {
