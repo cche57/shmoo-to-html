@@ -30,9 +30,9 @@ _FAIL_COLOUR = ('#9a1520', '#ffd0d4')   # red
 _DEFAULT_COLOUR = ('#2a2a3a', '#a0a0c0')
 
 # Keep COLOURS dict so the rest of the code (key, legend badges, JS map) works
-# unchanged – all failure letters map to the same red.
+# unchanged – all failure symbols map to the same red.
 COLOURS = {'.': _PASS_COLOUR}
-for _ch in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ':
+for _ch in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789':
     COLOURS[_ch] = _FAIL_COLOUR
 
 
@@ -108,9 +108,9 @@ _SWEEP_RE = re.compile(
     r'([\d.e+\-]+):([\d.e+\-]+):([\d.e+\-]+)',
     re.IGNORECASE,
 )
-_GRID_RE   = re.compile(r'^\s*([\d.]+(?:[eE][+\-]?\d+)?)\s+([A-Za-z.]+)\s*$')
+_GRID_RE   = re.compile(r'^\s*([\d.]+(?:[eE][+\-]?\d+)?)\s+([A-Za-z0-9.]+)\s*$')
 _LEGEND_RE = re.compile(
-    r'([A-Za-z])\s+failed\s*\|\s*"([^"]+)",\s*eid:\s*(\S+),\s*cat:\s*(\S+)'
+    r'([A-Za-z0-9])\s+failed\s*\|\s*"([^"]+)",\s*eid:\s*(\S+),\s*cat:\s*(\S+)'
     r'.*?elt:\s*([^,]+),\s*lbl:\s*([^,]+),\s*sig:\s*(.+)'
 )
 
@@ -151,7 +151,7 @@ def parse_datalog(text: str) -> dict:
         # Shmoo grid row  e.g. "  0.83 DDDDD"
         m = _GRID_RE.match(line)
         if m:
-            data['grid'].append((float(m.group(1)), list(m.group(2).upper())))
+            data['grid'].append((float(m.group(1)), list(m.group(2))))
             continue
 
         # Legend entry
