@@ -185,16 +185,21 @@ h1   { font-size: 1.4rem; font-weight: 600; color: #e8f0f8; margin-bottom: 4px; 
 .param-card .dp-name  { font-family: monospace; font-size: .92rem; color: #7ec8e3; font-weight: bold; }
 .param-card .range-info { font-family: monospace; font-size: .78rem; color: #8090a0; margin-top: 3px; }
 .section-label { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: #4a7a9b; margin-bottom: 10px; border-bottom: 1px solid #1a2d40; padding-bottom: 5px; }
-.shmoo-section { margin-bottom: 36px; }
+.shmoo-section { margin-bottom: 36px; overflow-x: auto; }
 .shmoo-layout  { display: inline-flex; align-items: stretch; gap: 8px; }
 .y-axis-label  { display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; transform: rotate(180deg); font-size: .74rem; color: #4a7a9b; white-space: nowrap; padding: 0 2px; letter-spacing: .06em; }
 .shmoo-and-xaxis { display: flex; flex-direction: column; align-items: flex-start; }
-table.shmoo { border-collapse: collapse; font-family: monospace; }
+table.shmoo { --cell-w: 52px; --cell-h: 30px; border-collapse: collapse; font-family: monospace; }
 table.shmoo th.corner  { background: #0d1b2a; border: 1px solid #1a2d40; color: #4a7a9b; font-size: .72rem; padding: 5px 10px; text-align: center; }
-table.shmoo th.col-hdr { background: #132030; border: 1px solid #1a2d40; color: #7090aa; font-size: .75rem; padding: 5px 10px; text-align: center; font-weight: 500; min-width: 52px; }
+table.shmoo th.col-hdr { background: #132030; border: 1px solid #1a2d40; color: #7090aa; font-size: .75rem; padding: 2px 4px; text-align: center; font-weight: 500; width: var(--cell-w); min-width: 0; overflow: hidden; }
 table.shmoo td.row-hdr { background: #132030; border: 1px solid #1a2d40; color: #7090aa; font-size: .74rem; padding: 4px 10px; text-align: right; white-space: nowrap; font-weight: 500; }
-table.shmoo td.cell    { width: 52px; height: 30px; text-align: center; font-size: .88rem; font-weight: 700; border: 1px solid #0a151f; cursor: default; transition: filter .12s; }
+table.shmoo td.cell    { width: var(--cell-w); height: var(--cell-h); text-align: center; font-size: calc(var(--cell-w) * 0.27); font-weight: 700; border: 1px solid #0a151f; cursor: default; transition: filter .12s; overflow: hidden; }
 table.shmoo td.cell:hover { filter: brightness(1.3); }
+.zoom-toolbar { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.zoom-btn { background: #132030; border: 1px solid #1e3448; color: #7ec8e3; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: .8rem; font-weight: 600; line-height: 1.4; }
+.zoom-btn:hover { background: #1e3448; }
+.zoom-btn-fit { background: #1a3a5a; color: #b8ddf8; padding: 4px 14px; }
+.zoom-level-label { font-size: .74rem; color: #5a7a96; margin-left: 4px; font-family: monospace; }
 .x-axis-label { font-size: .74rem; color: #4a7a9b; text-align: center; margin-top: 6px; width: 100%; letter-spacing: .06em; }
 .color-key  { display: flex; flex-direction: column; justify-content: center; gap: 6px; margin-left: 16px; align-self: center; }
 .key-item   { display: flex; align-items: center; gap: 8px; font-size: .8rem; }
@@ -225,13 +230,60 @@ footer { margin-top: 32px; font-size: .72rem; color: #304050; border-top: 1px so
 # Tooltip JS – placeholders replaced at render time via str.replace()
 _JS_TEMPLATE = """\
 (function () {
-  var tip  = document.getElementById('shmoo-tooltip');
-  var clrs = __COLOUR_MAP__;
-  var lbls = __LABEL_MAP__;
+  var tip     = document.getElementById('shmoo-tooltip');
+  var clrs    = __COLOUR_MAP__;
+  var lbls    = __LABEL_MAP__;
+  var numCols = __NUM_COLS__;
+  var table   = document.querySelector('table.shmoo');
+
+  // ── Zoom / fit ─────────────────────────────────────────────────────────────
+  var MIN_W = 8, MAX_W = 120, DEFAULT_W = 52;
+
+  function getCellW() {
+    var v = parseFloat(getComputedStyle(table).getPropertyValue('--cell-w'));
+    return isNaN(v) ? DEFAULT_W : v;
+  }
+  function setCellW(w) {
+    w = Math.max(MIN_W, Math.min(MAX_W, Math.round(w)));
+    var h = Math.max(6, Math.round(w * 30 / 52));
+    table.style.setProperty('--cell-w', w + 'px');
+    table.style.setProperty('--cell-h', h + 'px');
+    var lbl = document.getElementById('zoom-level');
+    if (lbl) lbl.textContent = w + 'px';
+  }
+  function fitGrid() {
+    var rowHdr   = table.querySelector('td.row-hdr');
+    var rowHdrW  = rowHdr ? rowHdr.offsetWidth : 80;
+    var yLbl     = document.querySelector('.y-axis-label');
+    var yLblW    = yLbl ? yLbl.offsetWidth + 8 : 24;
+    var colorKey = document.querySelector('.color-key');
+    var keyW     = colorKey ? colorKey.offsetWidth + 24 : 80;
+    var bodyPad  = parseInt(getComputedStyle(document.body).paddingLeft) * 2 || 64;
+    var available = window.innerWidth - bodyPad - rowHdrW - yLblW - keyW - 20;
+    setCellW(Math.floor(available / numCols));
+  }
+
+  var btnIn    = document.getElementById('btn-zoom-in');
+  var btnOut   = document.getElementById('btn-zoom-out');
+  var btnFit   = document.getElementById('btn-fit');
+  var btnReset = document.getElementById('btn-reset');
+  if (btnIn)    btnIn.addEventListener('click',    function() { setCellW(getCellW() + 4); });
+  if (btnOut)   btnOut.addEventListener('click',   function() { setCellW(getCellW() - 4); });
+  if (btnFit)   btnFit.addEventListener('click',   fitGrid);
+  if (btnReset) btnReset.addEventListener('click', function() { setCellW(DEFAULT_W); });
+
+  // Auto-fit on load if grid wider than viewport
+  window.addEventListener('load', function () {
+    var layout = document.querySelector('.shmoo-layout');
+    if (layout && layout.scrollWidth > document.documentElement.clientWidth - 32) {
+      fitGrid();
+    }
+  });
+
+  // ── Tooltip ────────────────────────────────────────────────────────────────
   document.querySelectorAll('table.shmoo td.cell').forEach(function (cell) {
     cell.addEventListener('mouseenter', function (e) {
       var row    = cell.closest('tr');
-      var table  = cell.closest('table.shmoo');
       var yVal   = row.querySelector('td.row-hdr').textContent.trim();
       var colIdx = Array.from(row.cells).indexOf(cell);
       var xVal   = table.querySelector('thead tr').cells[colIdx].textContent.trim();
@@ -353,11 +405,13 @@ def render_html(data: dict, source_name: str = '') -> str:
     )
 
     # ── Build JS ─────────────────────────────────────────────────────────────
+    num_cols   = len(x_vals)
     clr_map_js = '{' + ','.join(f'"{k}":"{COLOURS.get(k, _DEFAULT_COLOUR)[0]}"' for k in COLOURS) + '}'
     lbl_map_js = '{' + ','.join(f'"{k}":"{"Pass" if k == "." else "Fail " + k}"' for k in COLOURS) + '}'
     js = (_JS_TEMPLATE
           .replace('__COLOUR_MAP__', clr_map_js)
           .replace('__LABEL_MAP__',  lbl_map_js)
+          .replace('__NUM_COLS__',   str(num_cols))
           .replace('__Y_DP__',       data['y_dp'])
           .replace('__X_DP__',       data['x_dp'])
           .replace('__Y_UNIT__',     y_axis_unit_label)
@@ -393,6 +447,13 @@ def render_html(data: dict, source_name: str = '') -> str:
 
 <div class="shmoo-section">
   <div class="section-label">Shmoo Grid</div>
+  <div class="zoom-toolbar">
+    <button id="btn-zoom-out" class="zoom-btn">&#8722;</button>
+    <button id="btn-zoom-in"  class="zoom-btn">&#43;</button>
+    <button id="btn-fit"      class="zoom-btn zoom-btn-fit">&#9956; Fit to screen</button>
+    <button id="btn-reset"    class="zoom-btn">Reset</button>
+    <span class="zoom-level-label">Cell: <span id="zoom-level">52px</span></span>
+  </div>
   <div class="shmoo-layout">
     <div class="y-axis-label">{data['y_dp']} ({y_axis_unit_label})</div>
     <div class="shmoo-and-xaxis">
